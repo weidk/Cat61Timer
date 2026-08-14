@@ -1,0 +1,66 @@
+<Window x:Class="Cat61Timer.NotificationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="时间到啦" Width="560" Height="150"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+
+        AllowsTransparency="True" WindowStyle="None" Background="Transparent"
+        MouseLeftButtonDown="Window_OnMouseLeftButtonDown"
+        Loaded="NotificationWindow_OnLoaded">
+
+
+    <Grid>
+        <!--白色圆角卡片 + 阴影-->
+        <Border x:Name="CardBorder" Background="#FFFEFAF3" CornerRadius="18" Margin="10">
+            <Border.Effect>
+                <DropShadowEffect Direction="0" ShadowDepth="0" BlurRadius="16"
+                                  Opacity="0.35" Color="#FF5B5B5B"/>
+            </Border.Effect>
+
+            <Grid Margin="20,8,14,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/><!--猫咪-->
+                    <ColumnDefinition Width="*"/><!--文字-->
+                    <ColumnDefinition Width="Auto"/><!--关闭-->
+                </Grid.ColumnDefinitions>
+
+                <!--猫咪：正在吃罐罐-->
+                <Image Grid.Column="0" Source="Assets/eat_a.png" Height="112"
+                       Stretch="Uniform" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                <!--标题 + 副标题-->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,8,0">
+                    <TextBlock Text="时间到啦！🐾" FontFamily="Microsoft YaHei UI"
+                               FontSize="32" FontWeight="Bold"
+                               Foreground="#FFD97715"/>
+                    <TextBlock Text="小61开吃咯～快去看看它吧" FontFamily="Microsoft YaHei UI"
+                               FontSize="14" Foreground="#FF9C8C7F" Margin="2,6,0,0"/>
+                </StackPanel>
+
+                <!--关闭按钮-->
+                <Button Grid.Column="2" x:Name="CloseButton" Content="✕" FontSize="12" FontWeight="Bold"
+                        Width="26" Height="26" VerticalAlignment="Top" Cursor="Hand"
+                        Foreground="#FF9C8C7F" Click="CloseButton_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="border" Background="Transparent" CornerRadius="13">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="#22F08C2E"/>
+                                    <Setter Property="Foreground" Value="#FF4A3B32"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!--闪动层（橙色脉冲，覆盖在卡片上）-->
+        <Border x:Name="FlashBorder" Background="#FFF08C2E" CornerRadius="18" Margin="10"
+                Opacity="0" IsHitTestVisible="False"/>
+    </Grid>
+</Window>

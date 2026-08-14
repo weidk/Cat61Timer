@@ -1,0 +1,236 @@
+<Window x:Class="Cat61Timer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Cat61Timer"
+        Title="小61计时器" Width="340" Height="520"
+        ResizeMode="NoResize" ShowInTaskbar="True"
+        WindowStartupLocation="Manual"
+
+        AllowsTransparency="True" WindowStyle="None" Background="Transparent"
+
+        Loaded="MainWindow_OnLoaded" Closing="MainWindow_OnClosing"
+        PreviewKeyDown="MainWindow_OnPreviewKeyDown"
+        TextOptions.TextRenderingMode="ClearType">
+
+
+    <!--任务栏进度条-->
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo x:Name="taskbarItemInfo"/>
+    </Window.TaskbarItemInfo>
+
+
+    <!--白色圆角卡片 + 阴影-->
+    <Grid Width="320" Height="500">
+        <Border Background="#FFFEFAF3" CornerRadius="24">
+            <Border.Effect>
+                <DropShadowEffect Direction="0" ShadowDepth="0" BlurRadius="18"
+                                  Opacity="0.28" Color="#FF5B5B5B"/>
+            </Border.Effect>
+        </Border>
+
+
+        <Border>
+            <!--圆角裁剪：防止内容溢出圆角-->
+            <Border.Clip>
+                <RectangleGeometry RadiusX="24" RadiusY="24" Rect="0,0,320,500"/>
+            </Border.Clip>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="40"/><!--标题栏-->
+                    <RowDefinition Height="*"/><!--猫咪-->
+                    <RowDefinition Height="Auto"/><!--时钟 / 设时 / 完成-->
+                </Grid.RowDefinitions>
+
+
+                <!--============ 标题栏（可拖动窗口） ============-->
+                <Grid Grid.Row="0" Background="Transparent"
+                      MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <TextBlock Text="🐾 小61计时器" FontFamily="Microsoft YaHei UI" FontSize="13"
+                               Foreground="{StaticResource Brush.Text.Light}"
+                               Margin="16,0,0,0" VerticalAlignment="Center"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
+                        <Button Style="{StaticResource TitleButtonStyle}" Content="—" FontWeight="Bold"
+                                Click="MinimizeButton_Click" ToolTip="最小化"/>
+                        <Button Style="{StaticResource TitleButtonStyle}" Content="✕" FontSize="11" FontWeight="Bold"
+                                Click="CloseButton_Click" ToolTip="关闭"/>
+                    </StackPanel>
+                </Grid>
+
+
+                <!--============ 小61本咪 ============-->
+                <Grid Grid.Row="1" Cursor="Hand" Margin="20,0"
+                      MouseLeftButtonUp="CatGrid_OnMouseLeftButtonUp">                    <Grid x:Name="CatGrid" RenderTransformOrigin="0.5,0.85">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="CatScaleTransform" ScaleX="1" ScaleY="1"/>
+                        </Grid.RenderTransform>
+
+                        <!--基础的猫咪图片（根据 CatMood 切换）-->
+                        <Image x:Name="CatImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Source" Value="Assets/idle_a.png"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StateData.CatMood}" Value="Idle">
+                                            <Setter Property="Source" Value="Assets/idle_a.png"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StateData.CatMood}" Value="Hungry">
+                                            <Setter Property="Source" Value="Assets/hungry_a.png"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StateData.CatMood}" Value="Sleep">
+                                            <Setter Property="Source" Value="Assets/sleep_a.png"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StateData.CatMood}" Value="Eat">
+                                            <Setter Property="Source" Value="Assets/eat_a.png"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StateData.CatMood}" Value="Angry">
+                                            <Setter Property="Source" Value="Assets/angry_a.png"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StateData.CatMood}" Value="Play">
+                                            <Setter Property="Source" Value="Assets/play_a.png"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StateData.CatMood}" Value="Wash">
+                                            <Setter Property="Source" Value="Assets/wash_a.png"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+                    </Grid>
+                </Grid>
+
+
+                <!--============ 底部：三个界面（根据状态切换） ============-->
+                <Grid Grid.Row="2" Margin="24,0,24,20">
+
+                    <!--========== 界面1：设时（状态=None） ==========-->
+                    <StackPanel Visibility="{Binding StateData.CurrentState, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=None}">
+                        <TextBlock Text="小61在等罐罐～设个时间吧" FontFamily="Microsoft YaHei UI" FontSize="13"
+                                   Foreground="{StaticResource Brush.Text.Light}" HorizontalAlignment="Center"
+                                   Margin="0,0,0,10"/>
+
+                        <!--小时 / 分钟 的设定-->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!--小时-->
+                            <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                <RepeatButton Style="{StaticResource ArrowRepeatButtonStyle}" Content="▲"
+                                              Click="HourUpButton_Click"/>
+                                <TextBox x:Name="HourTextBox" Style="{StaticResource TimeTextBoxStyle}" Margin="0,6"
+                                         Text="0" MaxLength="1"
+                                         InputMethod.IsInputMethodEnabled="False"
+                                         PreviewTextInput="TimeTextBox_PreviewTextInput"
+                                         PreviewKeyDown="TimeTextBox_PreviewKeyDown"
+                                         LostFocus="TimeTextBox_LostFocus"
+                                         PreviewMouseWheel="HourTextBox_PreviewMouseWheel"/>
+                                <RepeatButton Style="{StaticResource ArrowRepeatButtonStyle}" Content="▼"
+                                              Click="HourDownButton_Click"/>
+                                <TextBlock Text="时" FontSize="12" Foreground="{StaticResource Brush.Text.Light}"
+                                           HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="1" Text=":" FontSize="28" FontWeight="Bold" FontFamily="Consolas"
+                                       Foreground="{StaticResource Brush.Text.Light}"
+                                       VerticalAlignment="Center" Margin="6,0"/>
+
+                            <!--分钟-->
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                <RepeatButton Style="{StaticResource ArrowRepeatButtonStyle}" Content="▲"
+                                              Click="MinuteUpButton_Click"/>
+                                <TextBox x:Name="MinuteTextBox" Style="{StaticResource TimeTextBoxStyle}" Margin="0,6"
+                                         Text="25" MaxLength="2"
+                                         InputMethod.IsInputMethodEnabled="False"
+                                         PreviewTextInput="TimeTextBox_PreviewTextInput"
+                                         PreviewKeyDown="TimeTextBox_PreviewKeyDown"
+                                         LostFocus="TimeTextBox_LostFocus"
+                                         PreviewMouseWheel="MinuteTextBox_PreviewMouseWheel"/>
+                                <RepeatButton Style="{StaticResource ArrowRepeatButtonStyle}" Content="▼"
+                                              Click="MinuteDownButton_Click"/>
+                                <TextBlock Text="分" FontSize="12" Foreground="{StaticResource Brush.Text.Light}"
+                                           HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!--开始按钮-->
+                        <Button Style="{StaticResource RoundedButtonStyle}" Content="开饭计时！" FontSize="18"
+                                Margin="16,14,16,0" Click="StartButton_Click"/>
+                    </StackPanel>
+
+
+                    <!--========== 界面2：倒计时中 / 暂停中（状态=Run 或 Pause） ==========-->
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StateData.CurrentState, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Run}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding StateData.CurrentState, Converter={StaticResource EnumEqualsConverter}, ConverterParameter=Pause}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+
+                        <StackPanel VerticalAlignment="Center">
+                            <!--大时钟-->
+                            <TextBlock Text="{Binding TimeData.CurrentTime.TimeText}" 
+                                       FontFamily="Consolas, Microsoft YaHei UI" FontSize="48" FontWeight="Bold"
+                                       Foreground="{StaticResource Brush.Text}" HorizontalAlignment="Center"/>
+
+                            <!--提示文字-->
+                            <TextBlock HorizontalAlignment="Center" FontFamily="Microsoft YaHei UI" FontSize="13"
+                                       Foreground="{StaticResource Brush.Text.Light}" Margin="0,2,0,14">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="小61正在奔向罐罐…"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding StateData.CurrentState}" Value="Pause">
+                                                <Setter Property="Text" Value="小61打了个盹…（点继续叫醒它）"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <!--暂停/继续 + 重置-->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Style="{StaticResource RoundedButtonStyle}"
+                                        Content="{Binding StateData.CurrentState, Converter={StaticResource PauseButtonTextConverter}}"
+                                        Click="PauseResumeButton_Click"/>
+                                <Button Grid.Column="2" Style="{StaticResource GhostButtonStyle}"
+                                        Content="重置" Click="ResetButton_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+
+
+                    <!--========== 界面3：完成了（状态=Finished） ==========-->
+                    <StackPanel VerticalAlignment="Center"
+                                Visibility="{Binding StateData.CurrentState, Converter={StaticResource EnumToVisibilityConverter}, ConverterParameter=Finished}">
+                        <TextBlock Text="开饭啦！🐾" FontFamily="Microsoft YaHei UI" FontSize="34" FontWeight="Bold"
+                                   Foreground="{StaticResource Brush.Primary.Dark}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="小61正在大口吃罐罐…" FontFamily="Microsoft YaHei UI" FontSize="13"
+                                   Foreground="{StaticResource Brush.Text.Light}" HorizontalAlignment="Center"
+                                   Margin="0,4,0,16"/>
+                        <Button Style="{StaticResource RoundedButtonStyle}" Content="再来一顿" FontSize="18"
+                                Margin="16,0,16,0" Click="ResetButton_Click"/>
+                    </StackPanel>
+
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
