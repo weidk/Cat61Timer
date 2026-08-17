@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Cat61Timer"
         Title="小61计时器" Width="340" Height="520"
-        ResizeMode="NoResize" ShowInTaskbar="True"
+        ResizeMode="CanResize" MinWidth="340" MaxWidth="340" MinHeight="520" MaxHeight="520"
+        ShowInTaskbar="True"
         WindowStartupLocation="Manual"
 
         AllowsTransparency="True" WindowStyle="None" Background="Transparent"
